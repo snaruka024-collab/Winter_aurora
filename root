@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mobile Winter Aurora</title>
+
+<style>
+    body {
+        margin: 0;
+        overflow: hidden;
+        font-family: Arial, sans-serif;
+        background: black;
+        height: 100vh;
+        width: 100vw;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+        touch-action: none;
+    }
+
+    /* Aurora sky generated with pure CSS gradients */
+    .background {
+        position: absolute;
+        top: 0; left: 0;
+        width: 100vw;
+        height: 100vh;
+        background: 
+            radial-gradient(circle at 30% 10%, rgba(0, 255, 200, 0.4), transparent 60%),
+            radial-gradient(circle at 70% 30%, rgba(0, 150, 255, 0.4), transparent 60%),
+            radial-gradient(circle at 50% 80%, rgba(150, 50, 255, 0.4), transparent 60%),
+            linear-gradient(to bottom, #00111a, #000000);
+        animation: auroraMove 10s infinite ease-in-out alternate;
+        filter: blur(3px);
+    }
+
+    @keyframes auroraMove {
+        0% {
+            transform: translateY(0px) scale(1.02);
+            filter: blur(2px) brightness(0.8);
+        }
+        100% {
+            transform: translateY(-20px) scale(1.05);
+            filter: blur(4px) brightness(1.2);
+        }
+    }
+
+    .content {
+        position: relative;
+        z-index: 2;
+        color: white;
+        text-align: center;
+        font-size: 6vw;
+        width: 90%;
+        max-width: 600px;
+        text-shadow: 0 0 20px rgba(0,255,255,0.6);
+    }
+
+    /* Snowfall */
+    .snow {
+        position: absolute;
+        width: 4px;
+        height: 4px;
+        background: white;
+        opacity: 0.8;
+        border-radius: 50%;
+        animation: snowfall linear infinite;
+    }
+
+    @keyframes snowfall {
+        0%   { transform: translateY(-5vh) }
+        100% { transform: translateY(110vh) }
+    }
+</style>
+</head>
+
+<body>
+
+<div class="background"></div>
+<div class="content">❄️ Winter Aurora Mobile ❄️</div>
+
+<!-- Replace with your own audio file if needed -->
+<audio id="bgAudio" src="snowman.mp3" autoplay></audio>
+
+<script>
+window.addEventListener("load", function () {
+    let audio = document.getElementById("bgAudio");
+    audio.volume = 0;
+    let fade = setInterval(() => {
+        if (audio.volume < 0.7) {
+            audio.volume += 0.02;
+        } else {
+            clearInterval(fade);
+        }
+    }, 200);
+
+    // Reverb effect
+    let ctx = new (window.AudioContext || window.webkitAudioContext)();
+    let src = ctx.createMediaElementSource(audio);
+
+    let convolver = ctx.createConvolver();
+    let length = ctx.sampleRate * 2;
+    let impulse = ctx.createBuffer(2, length, ctx.sampleRate);
+
+    for (let i = 0; i < length; i++) {
+        impulse.getChannelData(0)[i] = (Math.random() * 2 - 1) * (1 - i / length);
+        impulse.getChannelData(1)[i] = (Math.random() * 2 - 1) * (1 - i / length);
+    }
+
+    convolver.buffer = impulse;
+    src.connect(convolver);
+    convolver.connect(ctx.destination);
+
+    audio.play().catch(() => {});
+});
+
+// Generate snowfall
+for (let i = 0; i < 100; i++) {
+    let snow = document.createElement("div");
+    snow.className = "snow";
+    snow.style.left = Math.random() * 100 + "vw";
+    snow.style.animationDuration = (Math.random() * 3 + 2) + "s";
+    snow.style.opacity = Math.random().toFixed(2);
+    document.body.appendChild(snow);
+}
+</script>
+
+</body>
+</html>
